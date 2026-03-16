@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteBlitz | Crave It, We Blitz It</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Sigmar+One&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#f97316', // Orange 500
+                        primaryDark: '#c2410c', // Orange 700
+                        secondary: '#1f2937', // Gray 800
+                        accent: '#facc15', // Yellow 400
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        display: ['"Sigmar One"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for Animations and Specific Styles -->
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #f97316;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c2410c;
+        }
+
+        /* Floating Animation */
+        .float-anim {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        /* Pulse glow */
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(249, 115, 22, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+            }
+        }
+
+        /* Scroll Reveal Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Toast Animation */
+        .toast-enter {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+
+        .toast-leave {
+            animation: fadeOut 0.3s ease-in forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans text-gray-800 bg-gray-50 antialiased overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 transition-all duration-300 bg-white/95 backdrop-blur-sm shadow-sm" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i class="fa-solid fa-burger text-3xl text-primary mr-2"></i>
+                    <span class="font-display text-2xl tracking-wider text-secondary">Bite<span
+                            class="text-primary">Blitz</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#home" class="text-gray-600 hover:text-primary font-medium transition-colors">Home</a>
+                    <a href="#menu" class="text-gray-600 hover:text-primary font-medium transition-colors">Menu</a>
+                    <a href="#book" class="text-gray-600 hover:text-primary font-medium transition-colors">Book
+                        Table</a>
+                    <a href="#about" class="text-gray-600 hover:text-primary font-medium transition-colors">About</a>
+
+                    <!-- Cart Button -->
+                    <button id="cart-btn"
+                        class="relative p-2 text-gray-600 hover:text-primary transition-colors focus:outline-none">
+                        <i class="fa-solid fa-basket-shopping text-2xl"></i>
+                        <span id="cart-count"
+                            class="absolute top-0 right-0 bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform translate-x-1 -translate-y-1 shadow-md">0</span>
+                    </button>
+
+                    <a href="#menu"
+                        class="bg-primary hover:bg-primaryDark text-white px-6 py-2 rounded-full font-semibold transition-all shadow-lg hover:shadow-primary/50">Order
+                        Now</a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center space-x-4">
+                    <button id="mobile-cart-btn" class="relative p-2 text-gray-600 focus:outline-none">
+                        <i class="fa-solid fa-basket-shopping text-2xl"></i>
+                        <span id="mobile-cart-count"
+                            class="absolute top-0 right-0 bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform translate-x-1 -translate-y-1">0</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-primary focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home"
+                    class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-orange-50 rounded-md">Home</a>
+                <a href="#menu"
+                    class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-orange-50 rounded-md">Menu</a>
+                <a href="#book"
+                    class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-orange-50 rounded-md">Book
+                    Table</a>
+                <a href="#about"
+                    class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-orange-50 rounded-md">About</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home"
+        class="pt-24 pb-12 md:pt-32 md:pb-24 min-h-screen flex items-center relative overflow-hidden bg-gradient-to-br from-orange-50 to-white">
+        <!-- Decorative background elements -->
+        <div class="absolute top-20 left-10 text-primary opacity-20 text-6xl transform -rotate-12 float-anim"
+            style="animation-delay: 1s;"><i class="fa-solid fa-pizza-slice"></i></div>
+        <div class="absolute bottom-20 right-20 text-accent opacity-30 text-7xl transform rotate-12 float-anim"
+            style="animation-delay: 2s;"><i class="fa-solid fa-fries"></i></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <!-- Text Content -->
+                <div class="text-center md:text-left reveal">
+                    <span
+                        class="inline-block py-1 px-3 rounded-full bg-orange-100 text-primary font-semibold text-sm mb-4">🔥
+                        Fast & Hot Delivery</span>
+                    <h1 class="text-5xl md:text-6xl lg:text-7xl font-display text-secondary leading-tight mb-6">
+                        Crave It?<br>
+                        We <span class="text-primary">Blitz</span> It!
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8 max-w-lg mx-auto md:mx-0">
+                        Experience the crunchiest, juiciest, and most flavor-packed fast food in town. Delivered to your
+                        door before the cravings win.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <a href="#menu"
+                            class="bg-primary hover:bg-primaryDark text-white px-8 py-4 rounded-full font-bold text-lg transition-all shadow-xl shadow-primary/40 pulse-glow flex items-center justify-center">
+                            Explore Menu <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </a>
+                        <a href="#book"
+                            class="bg-white hover:bg-gray-50 text-secondary border-2 border-gray-200 px-8 py-4 rounded-full font-bold text-lg transition-all flex items-center justify-center">
+                            Book a Table
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Image -->
+                <div class="relative flex justify-center items-center reveal" style="transition-delay: 0.2s;">
+                    <!-- Circular Blob Background -->
+                    <div
+                        class="absolute w-72 h-72 md:w-96 md:h-96 bg-accent rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob">
+                    </div>
+                    <div
+                        class="absolute w-72 h-72 md:w-96 md:h-96 bg-primary rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-2000 transform translate-x-10 -translate-y-10">
+                    </div>
+
+                    <!-- Main Burger Image -->
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80"
+                        alt="Delicious massive burger"
+                        class="relative z-10 w-full max-w-md drop-shadow-2xl rounded-full border-8 border-white float-anim object-cover aspect-square">
+
+                    <!-- Floating Badge -->
+                    <div class="absolute bottom-10 right-0 md:-right-10 bg-white p-4 rounded-2xl shadow-2xl z-20 flex items-center gap-4 transform rotate-3 float-anim"
+                        style="animation-delay: 1.5s;">
+                        <div class="bg-green-100 p-3 rounded-full text-green-500">
+                            <i class="fa-solid fa-truck-fast text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold uppercase">Delivery</p>
+                            <p class="font-bold text-secondary">Under 30 Min</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-16 bg-white relative z-20 -mt-10 rounded-t-3xl shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div
+                    class="flex items-start p-6 rounded-2xl transition-all hover:shadow-lg hover:bg-orange-50 reveal group">
+                    <div
+                        class="bg-orange-100 p-4 rounded-full text-primary mr-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-clock text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-secondary mb-2">Lightning Fast</h3>
+                        <p class="text-gray-500 text-sm">Hot food delivered to your doorstep in record time.</p>
+                    </div>
+                </div>
+                <!-- Feature 2 -->
+                <div class="flex items-start p-6 rounded-2xl transition-all hover:shadow-lg hover:bg-orange-50 reveal group"
+                    style="transition-delay: 0.1s;">
+                    <div
+                        class="bg-orange-100 p-4 rounded-full text-primary mr-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-leaf text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-secondary mb-2">Fresh Ingredients</h3>
+                        <p class="text-gray-500 text-sm">We use only locally sourced, 100% fresh ingredients.</p>
+                    </div>
+                </div>
+                <!-- Feature 3 -->
+                <div class="flex items-start p-6 rounded-2xl transition-all hover:shadow-lg hover:bg-orange-50 reveal group"
+                    style="transition-delay: 0.2s;">
+                    <div
+                        class="bg-orange-100 p-4 rounded-full text-primary mr-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-fire-burner text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-secondary mb-2">Master Chefs</h3>
+                        <p class="text-gray-500 text-sm">Prepared by culinary experts with a passion for flavor.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h4 class="text-primary font-bold tracking-wider uppercase mb-2">Our Specialities</h4>
+                <h2 class="text-4xl md:text-5xl font-display text-secondary">Most Popular Items</h2>
+                <div class="w-24 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12 reveal" id="category-filters">
+                <button data-category="All"
+                    class="filter-btn px-6 py-2 rounded-full bg-primary text-white font-semibold shadow-md transition-colors">All</button>
+                <button data-category="Burgers"
+                    class="filter-btn px-6 py-2 rounded-full bg-white text-gray-600 font-semibold hover:bg-gray-100 shadow-sm border border-gray-200 transition-colors">Burgers</button>
+                <button data-category="Pizzas"
+                    class="filter-btn px-6 py-2 rounded-full bg-white text-gray-600 font-semibold hover:bg-gray-100 shadow-sm border border-gray-200 transition-colors">Pizzas</button>
+                <button data-category="Sides"
+                    class="filter-btn px-6 py-2 rounded-full bg-white text-gray-600 font-semibold hover:bg-gray-100 shadow-sm border border-gray-200 transition-colors">Sides</button>
+                <button data-category="Drinks"
+                    class="filter-btn px-6 py-2 rounded-full bg-white text-gray-600 font-semibold hover:bg-gray-100 shadow-sm border border-gray-200 transition-colors">Drinks</button>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="menu-container">
+                <!-- Items will be injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Book A Table Section -->
+    <section id="book" class="py-20 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div
+                class="bg-orange-50 rounded-3xl overflow-hidden shadow-xl flex flex-col lg:flex-row border border-orange-100 reveal">
+                <!-- Left Side: Image / Info -->
+                <div class="lg:w-5/12 relative min-h-[300px]">
+                    <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80"
+                        alt="Restaurant interior" class="absolute inset-0 w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-gray-900 to-transparent opacity-80"></div>
+                    <div class="absolute bottom-0 left-0 p-8 text-white">
+                        <h3 class="font-display text-3xl mb-2">Reserve Your Spot</h3>
+                        <p class="text-gray-300 mb-6">Skip the waitlist and secure a table for you and your friends for
+                            the ultimate dining experience.</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center"><i
+                                        class="fa-solid fa-phone"></i></div>
+                                <span>+1 (555) 123-4567</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center"><i
+                                        class="fa-solid fa-location-dot"></i></div>
+                                <span>123 Blitz Avenue, Food City</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Form -->
+                <div class="lg:w-7/12 p-8 md:p-12 bg-white">
+                    <h2 class="text-3xl font-bold text-secondary mb-6">Book a Table</h2>
+                    <form id="book-table-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Your Name</label>
+                                <input type="text" required placeholder="John Doe"
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                                <input type="email" required placeholder="john@example.com"
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Date</label>
+                                <input type="date" required
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Time</label>
+                                <input type="time" required
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Number of Guests</label>
+                                <select
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all bg-white">
+                                    <option value="1">1 Person</option>
+                                    <option value="2">2 People</option>
+                                    <option value="3">3 People</option>
+                                    <option value="4">4 People</option>
+                                    <option value="5">5 People</option>
+                                    <option value="6">6+ People</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-primary hover:bg-primaryDark text-white py-4 rounded-xl font-bold text-lg transition-colors shadow-lg shadow-primary/30 mt-4">
+                            Confirm Reservation
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action / App Promo -->
+    <section id="about" class="py-20 bg-secondary relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10"
+            style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'#ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');">
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2 reveal">
+                    <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80"
+                        alt="Enjoying food" class="rounded-3xl shadow-2xl border-4 border-gray-700">
+                </div>
+                <div class="lg:w-1/2 text-white reveal" style="transition-delay: 0.2s;">
+                    <h4 class="text-accent font-bold tracking-wider uppercase mb-2">Download Our App</h4>
+                    <h2 class="text-4xl md:text-5xl font-display mb-6">Get 20% Off Your First Order!</h2>
+                    <p class="text-gray-300 text-lg mb-8">
+                        Order faster, track your delivery in real-time, and earn rewards with every bite. Download the
+                        BiteBlitz app today and join the feast.
+                    </p>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center"><i class="fa-solid fa-circle-check text-primary mr-3 text-xl"></i>
+                            Exclusive App-only Discounts</li>
+                        <li class="flex items-center"><i class="fa-solid fa-circle-check text-primary mr-3 text-xl"></i>
+                            Live Order Tracking</li>
+                        <li class="flex items-center"><i class="fa-solid fa-circle-check text-primary mr-3 text-xl"></i>
+                            Easy 1-Tap Reordering</li>
+                    </ul>
+                    <div class="flex flex-wrap gap-4">
+                        <button
+                            class="bg-gray-800 hover:bg-gray-900 border border-gray-700 px-6 py-3 rounded-xl flex items-center transition-colors">
+                            <i class="fa-brands fa-apple text-3xl mr-3"></i>
+                            <div class="text-left">
+                                <div class="text-xs text-gray-400">Download on the</div>
+                                <div class="font-bold text-sm">App Store</div>
+                            </div>
+                        </button>
+                        <button
+                            class="bg-gray-800 hover:bg-gray-900 border border-gray-700 px-6 py-3 rounded-xl flex items-center transition-colors">
+                            <i class="fa-brands fa-google-play text-2xl mr-3 text-primary"></i>
+                            <div class="text-left">
+                                <div class="text-xs text-gray-400">GET IT ON</div>
+                                <div class="font-bold text-sm">Google Play</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-16 pb-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center mb-6">
+                        <i class="fa-solid fa-burger text-3xl text-primary mr-2"></i>
+                        <span class="font-display text-2xl tracking-wider text-white">Bite<span
+                                class="text-primary">Blitz</span></span>
+                    </div>
+                    <p class="text-gray-400 mb-6">The ultimate destination for your fast-food cravings. Fresh, fast, and
+                        fiercely delicious.</p>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors"><i
+                                class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors"><i
+                                class="fa-brands fa-twitter"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors"><i
+                                class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6 border-b border-gray-700 pb-2 inline-block">Quick Links</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-primary transition-colors"><i
+                                    class="fa-solid fa-angle-right text-xs mr-2 text-primary"></i> Home</a></li>
+                        <li><a href="#menu" class="text-gray-400 hover:text-primary transition-colors"><i
+                                    class="fa-solid fa-angle-right text-xs mr-2 text-primary"></i> Our Menu</a></li>
+                        <li><a href="#book" class="text-gray-400 hover:text-primary transition-colors"><i
+                                    class="fa-solid fa-angle-right text-xs mr-2 text-primary"></i> Book Table</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-primary transition-colors"><i
+                                    class="fa-solid fa-angle-right text-xs mr-2 text-primary"></i> About Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Open Hours -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6 border-b border-gray-700 pb-2 inline-block">Opening Hours</h3>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex justify-between border-b border-gray-800 pb-2"><span>Mon - Fri</span> <span>9:00
+                                AM - 10:00 PM</span></li>
+                        <li class="flex justify-between border-b border-gray-800 pb-2"><span>Saturday</span> <span>10:00
+                                AM - 11:30 PM</span></li>
+                        <li class="flex justify-between pb-2 text-primary"><span>Sunday</span> <span>Closed</span></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6 border-b border-gray-700 pb-2 inline-block">Newsletter</h3>
+                    <p class="text-gray-400 mb-4">Subscribe to get special offers, free giveaways, and
+                        once-in-a-lifetime deals.</p>
+                    <form class="flex" id="newsletter-form">
+                        <input type="email" placeholder="Enter your email" required
+                            class="w-full px-4 py-2 bg-gray-800 text-white rounded-l-lg focus:outline-none border border-gray-700 focus:border-primary">
+                        <button type="submit"
+                            class="bg-primary hover:bg-primaryDark px-4 py-2 rounded-r-lg transition-colors text-white">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center pt-8 border-t border-gray-800 text-gray-500 text-sm">
+                <p>&copy; 2026 BiteBlitz Fast Food. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar (Hidden by default) -->
+    <div id="cart-sidebar"
+        class="fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-2xl z-[60] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <!-- Header -->
+        <div class="p-6 border-b flex justify-between items-center bg-gray-50">
+            <h2 class="text-2xl font-bold text-secondary flex items-center">
+                <i class="fa-solid fa-basket-shopping mr-3 text-primary"></i> Your Cart
+            </h2>
+            <button id="close-cart" class="text-gray-400 hover:text-red-500 focus:outline-none transition-colors">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items Area -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Items injected by JS -->
+            <div class="text-center text-gray-500 mt-10" id="empty-cart-msg">
+                <i class="fa-solid fa-cart-arrow-down text-5xl mb-4 text-gray-300"></i>
+                <p>Your cart is empty.</p>
+                <button class="mt-4 text-primary font-semibold hover:underline"
+                    onclick="toggleCart(); window.location.href='#menu';">Browse Menu</button>
+            </div>
+        </div>
+
+        <!-- Footer / Checkout -->
+        <div class="p-6 border-t bg-gray-50">
+            <div class="flex justify-between mb-4 text-lg font-semibold text-secondary">
+                <span>Total:</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button id="checkout-btn"
+                class="w-full bg-primary hover:bg-primaryDark text-white py-3 rounded-xl font-bold text-lg transition-colors shadow-lg opacity-50 cursor-not-allowed disabled">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-[55] hidden opacity-0 transition-opacity duration-300">
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-3"></div>
+
+    <!-- Logic -->
+    <script>
+        // --- DATA ---
+        const menuItems = [
+            { id: 1, name: "The Blitz Burger", price: 12.99, desc: "Double beef patty, molten cheddar, bacon, and signature blitz sauce.", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80", tag: "Bestseller", category: "Burgers" },
+            { id: 2, name: "Inferno Pepperoni", price: 16.50, desc: "Crispy crust loaded with spicy pepperoni, mozzarella, and jalapeños.", img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80", tag: "Spicy", category: "Pizzas" },
+            { id: 3, name: "Golden Crispy Fries", price: 4.99, desc: "Perfectly salted, golden potato fries served with garlic aioli.", img: "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?auto=format&fit=crop&w=600&q=80", tag: "", category: "Sides" },
+            { id: 4, name: "Buffalo Fire Wings", price: 10.99, desc: "6 pieces of juicy chicken wings tossed in fiery buffalo sauce.", img: "https://images.unsplash.com/photo-1569691899455-88464f6d3ab1?auto=format&fit=crop&w=600&q=80", tag: "Hot", category: "Sides" },
+            { id: 5, name: "Classic Cheeseburger", price: 9.99, desc: "Single patty, american cheese, lettuce, tomato, pickles on brioche.", img: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80", tag: "", category: "Burgers" },
+            { id: 6, name: "Oreo Milkshake", price: 6.50, desc: "Thick vanilla shake blended with real Oreo cookies and topped with cream.", img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80", tag: "Sweet", category: "Drinks" }
+        ];
+
+        let cart = [];
+        let revealObserver;
+
+        // --- DOM Elements ---
+        const menuContainer = document.getElementById('menu-container');
+        const cartBtn = document.getElementById('cart-btn');
+        const mobileCartBtn = document.getElementById('mobile-cart-btn');
+        const closeCartBtn = document.getElementById('close-cart');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const cartCountBadge = document.getElementById('cart-count');
+        const mobileCartCountBadge = document.getElementById('mobile-cart-count');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const emptyCartMsg = document.getElementById('empty-cart-msg');
+        const cartTotalDisplay = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const toastContainer = document.getElementById('toast-container');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // --- Initialization ---
+        function init() {
+            initObserver();
+            renderMenu(menuItems);
+            setupEventListeners();
+        }
+
+        // --- Scroll Reveal Logic ---
+        function initObserver() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+            revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+        }
+
+        function observeReveals() {
+            const reveals = document.querySelectorAll('.reveal:not(.active)');
+            reveals.forEach(element => {
+                revealObserver.observe(element);
+            });
+        }
+
+        // --- Render Menu ---
+        function renderMenu(itemsToRender) {
+            menuContainer.innerHTML = ''; // clear current items
+
+            if (itemsToRender.length === 0) {
+                menuContainer.innerHTML = `<div class="col-span-full text-center text-gray-500 py-10">No items found in this category.</div>`;
+                return;
+            }
+
+            itemsToRender.forEach((item, index) => {
+                const delay = index * 0.1;
+                const tagHtml = item.tag ? `<span class="absolute top-4 right-4 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">${item.tag}</span>` : '';
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-3xl overflow-hidden shadow-lg border border-gray-100 transform transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl reveal`;
+                card.style.transitionDelay = `${delay}s`;
+                card.innerHTML = `
+                    <div class="relative h-60 overflow-hidden group">
+                        ${tagHtml}
+                        <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
+                            <span class="text-white font-semibold">${item.category}</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-secondary leading-tight">${item.name}</h3>
+                            <span class="text-lg font-display text-primary">$${item.price.toFixed(2)}</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-6 h-10 overflow-hidden">${item.desc}</p>
+                        <button onclick="addToCart(${item.id})" class="w-full bg-orange-50 hover:bg-primary text-primary hover:text-white font-semibold py-3 rounded-xl transition-colors border border-orange-100 hover:border-primary flex justify-center items-center gap-2">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                `;
+                menuContainer.appendChild(card);
+            });
+
+            // Trigger animation on newly added cards
+            observeReveals();
+        }
+
+        // --- Cart Logic ---
+        function addToCart(id) {
+            const product = menuItems.find(item => item.id === id);
+            const existingItem = cart.find(item => item.id === id);
+
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            updateCartUI();
+            showToast(`Added ${product.name} to cart!`, 'success');
+
+            cartCountBadge.classList.add('scale-150');
+            setTimeout(() => cartCountBadge.classList.remove('scale-150'), 200);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    removeFromCart(id);
+                } else {
+                    updateCartUI();
+                }
+            }
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            cartCountBadge.textContent = totalItems;
+            mobileCartCountBadge.textContent = totalItems;
+
+            if (cart.length === 0) {
+                emptyCartMsg.style.display = 'block';
+                Array.from(cartItemsContainer.children).forEach(child => {
+                    if (child.id !== 'empty-cart-msg') child.remove();
+                });
+
+                checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                checkoutBtn.disabled = true;
+                cartTotalDisplay.textContent = '$0.00';
+                return;
+            }
+
+            emptyCartMsg.style.display = 'none';
+            checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            checkoutBtn.disabled = false;
+
+            Array.from(cartItemsContainer.children).forEach(child => {
+                if (child.id !== 'empty-cart-msg') child.remove();
+            });
+
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.qty;
+                total += itemTotal;
+
+                const itemEl = document.createElement('div');
+                itemEl.className = 'flex gap-4 p-3 bg-white rounded-xl border border-gray-100 shadow-sm items-center';
+                itemEl.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm text-secondary leading-tight line-clamp-1">${item.name}</h4>
+                        <div class="text-primary font-semibold text-sm mt-1">$${item.price.toFixed(2)}</div>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="flex items-center border rounded-lg bg-gray-50">
+                            <button onclick="changeQty(${item.id}, -1)" class="px-2 py-1 text-gray-500 hover:text-primary transition-colors"><i class="fa-solid fa-minus text-xs"></i></button>
+                            <span class="w-6 text-center text-sm font-semibold">${item.qty}</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="px-2 py-1 text-gray-500 hover:text-primary transition-colors"><i class="fa-solid fa-plus text-xs"></i></button>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="text-red-400 hover:text-red-600 p-2"><i class="fa-regular fa-trash-can"></i></button>
+                `;
+                cartItemsContainer.appendChild(itemEl);
+            });
+
+            cartTotalDisplay.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // --- UI Interactions ---
+        function toggleCart() {
+            const isClosed = cartSidebar.classList.contains('translate-x-full');
+            if (isClosed) {
+                cartSidebar.classList.remove('translate-x-full');
+                cartOverlay.classList.remove('hidden');
+                setTimeout(() => cartOverlay.classList.remove('opacity-0'), 10);
+                document.body.style.overflow = 'hidden';
+            } else {
+                cartSidebar.classList.add('translate-x-full');
+                cartOverlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    cartOverlay.classList.add('hidden');
+                    document.body.style.overflow = '';
+                }, 300);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            const icon = type === 'success' ? '<i class="fa-solid fa-check-circle text-green-500"></i>' : '<i class="fa-solid fa-info-circle text-blue-500"></i>';
+
+            toast.className = `bg-white border-l-4 ${type === 'success' ? 'border-green-500' : 'border-blue-500'} shadow-lg rounded-r-lg p-4 pr-6 flex items-center gap-3 toast-enter pointer-events-auto max-w-sm`;
+            toast.innerHTML = `
+                <div class="text-xl">${icon}</div>
+                <div class="text-sm font-medium text-gray-700">${message}</div>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.replace('toast-enter', 'toast-leave');
+                toast.addEventListener('animationend', () => {
+                    toast.remove();
+                });
+            }, 3000);
+        }
+
+        function showModal(title, message, iconClass, iconColorClass) {
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 transition-opacity';
+            overlay.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center transform scale-95 transition-transform duration-300">
+                    <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 bg-gray-50">
+                        <i class="${iconClass} text-4xl ${iconColorClass}"></i>
+                    </div>
+                    <h2 class="text-3xl font-display text-secondary mb-2">${title}</h2>
+                    <p class="text-gray-500 mb-8">${message}</p>
+                    <button class="w-full bg-primary hover:bg-primaryDark text-white py-3 rounded-xl font-bold transition-colors" onclick="this.closest('.fixed').remove()">
+                        Awesome, Thanks!
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            setTimeout(() => {
+                overlay.firstElementChild.classList.remove('scale-95');
+                overlay.firstElementChild.classList.add('scale-100');
+            }, 10);
+        }
+
+        // --- Event Listeners Setup ---
+        function setupEventListeners() {
+            cartBtn.addEventListener('click', toggleCart);
+            mobileCartBtn.addEventListener('click', toggleCart);
+            closeCartBtn.addEventListener('click', toggleCart);
+            cartOverlay.addEventListener('click', toggleCart);
+
+            // Category Filters
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Update Active Styles
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-primary', 'text-white', 'shadow-md');
+                        b.classList.add('bg-white', 'text-gray-600', 'shadow-sm', 'border', 'border-gray-200');
+                    });
+                    e.target.classList.remove('bg-white', 'text-gray-600', 'shadow-sm', 'border', 'border-gray-200');
+                    e.target.classList.add('bg-primary', 'text-white', 'shadow-md');
+
+                    // Filter Logic
+                    const category = e.target.getAttribute('data-category');
+                    if (category === 'All') {
+                        renderMenu(menuItems);
+                    } else {
+                        const filtered = menuItems.filter(item => item.category === category);
+                        renderMenu(filtered);
+                    }
+                });
+            });
+
+            // Mobile menu toggle
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // Form Submissions
+            document.getElementById('book-table-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                showModal('Table Reserved!', 'Your table has been successfully booked. We look forward to hosting you!', 'fa-solid fa-calendar-check', 'text-primary');
+                e.target.reset();
+            });
+
+            document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                showToast('Subscribed Successfully! Welcome to the club.', 'success');
+                e.target.reset();
+            });
+
+            // Checkout button
+            checkoutBtn.addEventListener('click', () => {
+                if (cart.length === 0) return;
+
+                checkoutBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Processing...';
+
+                setTimeout(() => {
+                    toggleCart();
+                    cart = [];
+                    updateCartUI();
+                    checkoutBtn.innerHTML = 'Proceed to Checkout';
+                    showModal('Order Placed!', 'Your delicious food is being prepared and will be delivered lightning fast.', 'fa-solid fa-check', 'text-green-500');
+                }, 1500);
+            });
+
+            // Navbar scroll effect
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    navbar.classList.add('shadow-md', 'py-0');
+                    navbar.classList.remove('py-2');
+                } else {
+                    navbar.classList.remove('shadow-md', 'py-0');
+                    navbar.classList.add('py-2');
+                }
+            });
+
+            observeReveals();
+        }
+
+        // Start App
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
